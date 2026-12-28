@@ -48,7 +48,7 @@ module Passkit
         # @return If the request is not authorized, returns HTTP status 401.
         # @return Otherwise, returns the appropriate standard HTTP status.
         def destroy
-          registrations = @pass.registrations.where(passkit_device_id: params[:device_id])
+          registrations = @pass.registrations.where(device: Passkit::Device.where(identifier: params[:device_id]))
           registrations.delete_all
           render json: {}, status: :ok
         end
