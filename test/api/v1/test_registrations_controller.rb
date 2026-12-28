@@ -38,16 +38,25 @@ class TestRegistrationsController < ActionDispatch::IntegrationTest
     assert_equal 1, Passkit::Device.count
   end
 
+  def test_destroy_keeps_other_devices_registered
+    Passkit::Factory.create_pass(Passkit::ExampleStoreCard)
+    pass = Passkit::Pass.first
+    register_pass(pass)
+    register_pass(pass, device_id: "b2c3d4e5f60718293a4b5c6d7e8f90a1")
+    destroy_registration(pass.registrations.first)
+    assert_equal ["b2c3d4e5f60718293a4b5c6d7e8f90a1"], pass.devices.pluck(:identifier)
+  end
+
   private
 
-  def register_pass(pass)
-    post device_register_path(device_id: 1, pass_type_id: pass.pass_type_identifier, serial_number: pass.serial_number),
+  def register_pass(pass, device_id: "a1b2c3d4e5f60718293a4b5c6d7e8f90")
+    post device_register_path(device_id: device_id, pass_type_id: pass.pass_type_identifier, serial_number: pass.serial_number),
       params: {pushToken: "1234567890"}.to_json,
       headers: {"Authorization" => "ApplePass #{pass.authentication_token}"}
   end
 
   def destroy_registration(registration)
-    delete device_unregister_path(device_id: registration.device.id,
+    delete device_unregister_path(device_id: registration.device.identifier,
       pass_type_id: registration.pass.pass_type_identifier,
       serial_number: registration.pass.serial_number),
       params: {}.to_json,

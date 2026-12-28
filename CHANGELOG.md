@@ -1,3 +1,6 @@
+## [Unreleased]
+- Fix the unregister endpoint: look the device up by the identifier Wallet sends instead of the database id, so the registration is actually removed.
+
 ## [0.9.0]
 - [#50](https://github.com/coorasse/passkit/pull/50): **Breaking:** require rubyzip 3.4 or later, which fixes CVE-2026-85396, and Ruby 3.2 or later.
 - [#47](https://github.com/coorasse/passkit/pull/47): Remove the generator's working directory once the `.pkpass` is built, and delete generated archives after sending them, so `tmp/passkit` no longer grows with every download.
